@@ -24,7 +24,7 @@
   function setMenu(open) {
     root.classList.toggle('is-menu-open', open);
     toggle.setAttribute('aria-expanded', String(open));
-    toggle.querySelector('.menu-toggle__label').textContent = open ? 'Close' : 'Menu';
+    toggle.setAttribute('aria-label', open ? 'Close menu' : 'Menu');
   }
   toggle.addEventListener('click', () => setMenu(!root.classList.contains('is-menu-open')));
   nav.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
@@ -53,7 +53,7 @@
   const SURFER_PT = [662, 595];                 // where the wave starts, in photo px
   const SURFER_TOP = 365;                       // top of the surfer cut-out, in photo px
   const SURFER_BOX = [314, 376, 774, 758];       // surfer cut-out bounds, in photo px
-  const SURFER_FIT = 0.96;                       // phones: surfer width / screen width
+  const SURFER_FIT = 0.8;                        // phones: surfer width / screen width
   const SURFER_OVERLAP = 0.42;                   // phones: her head starts this far down WAVE
   const L = {                                    // filled by layout(), CSS px
     W: 1, H: 1, photo: [0, 0, PHOTO_W, PHOTO_H], k: 1,
@@ -282,11 +282,14 @@
       uniform float uBgP; uniform float uCatchP; uniform float uFirstP; uniform float uWaveP;
       ${codec}
       vec4 layer(sampler2D t, vec4 r, vec2 px, float slide){
+        // sample outside of any branch: on phone GPUs a texture read inside an if gets broken
+        // mip levels at the edge of the word box, which showed up as a thin orange frame
         vec2 l = (px - r.xy)/r.zw;
-        if (l.x < 0.0 || l.x > 1.0 || l.y < 0.0 || l.y > 1.0) return vec4(0.0);
-        l.y -= slide;
-        if (l.y < 0.0 || l.y > 1.0) return vec4(0.0);
-        return texture(t, l, -0.6);   // negative LOD bias: crisp edges when the word is drawn smaller
+        vec2 ls = vec2(l.x, l.y - slide);
+        vec2 gx = dFdx(ls), gy = dFdy(ls);
+        vec4 c = textureGrad(t, clamp(ls, 0.0, 1.0), gx*0.66, gy*0.66);   // ~ -0.6 LOD: crisp edges when the word is drawn smaller
+        float inside = step(0.0, l.x)*step(l.x, 1.0)*step(0.0, l.y)*step(l.y, 1.0)*step(0.0, ls.y)*step(ls.y, 1.0);
+        return c*inside;
       }
       vec2 photoUV(vec2 s, float sc){
         vec2 z = (s - 0.5)/sc + 0.5;
@@ -390,7 +393,7 @@
     hero.classList.add('is-gl');
 
     function resize() {
-      const dpr = Math.min(devicePixelRatio || 1, 2);
+      const dpr = Math.min(devicePixelRatio || 1, L.W < 800 ? 3 : 2);   // phones: full retina, the words stay sharp
       const w = Math.max(1, Math.round(L.W * dpr)), h = Math.max(1, Math.round(L.H * dpr));
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     }

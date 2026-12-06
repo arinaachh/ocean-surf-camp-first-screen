@@ -124,16 +124,18 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 }
 .nav a:hover .squig path, .nav a:focus-visible .squig path { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset .45s cubic-bezier(.6, 0, .2, 1), opacity 0s; }
 
-.nav__book { display: none; }
+.nav a.nav__book { display: none; }
 .header__actions { justify-self: end; position: relative; z-index: 2; display: flex; align-items: center; gap: 12px; }
 
-.menu-toggle { display: none; align-items: center; gap: 10px; height: 40px; font-size: 14px; font-weight: 600; letter-spacing: -.02em; text-transform: uppercase; }
-.menu-toggle__icon { position: relative; width: 22px; height: 12px; }
-.menu-toggle__icon i { position: absolute; left: 0; right: 0; height: 2px; background: currentColor; border-radius: 2px; transition: transform .35s cubic-bezier(.65, 0, .25, 1), top .35s cubic-bezier(.65, 0, .25, 1); }
-.menu-toggle__icon i:first-child { top: 0; }
-.menu-toggle__icon i:last-child { top: 10px; }
-.is-menu-open .menu-toggle__icon i:first-child { top: 5px; transform: rotate(45deg); }
-.is-menu-open .menu-toggle__icon i:last-child { top: 5px; transform: rotate(-45deg); }
+.menu-toggle { display: none; align-items: center; justify-content: center; width: 44px; height: 40px; margin-right: -6px; }
+.menu-toggle__icon { width: 32px; height: 20px; overflow: visible; }
+.menu-toggle__icon path {
+  fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round;
+  transform-box: fill-box; transform-origin: center;
+  transition: transform .45s cubic-bezier(.65, 0, .25, 1);
+}
+.is-menu-open .menu-toggle__icon .mt-a { transform: translateY(5px) rotate(45deg) scale(.82, .02); }
+.is-menu-open .menu-toggle__icon .mt-b { transform: translateY(-5px) rotate(-45deg) scale(.82, .02); }
 
 /* text roll used by nav and buttons */
 .roll { position: relative; display: inline-block; overflow: hidden; vertical-align: top; line-height: 1.1; }
@@ -339,6 +341,6 @@ a:hover .roll > span, a:focus-visible .roll > span { transform: translateY(-100%
 
 @media (prefers-reduced-motion: reduce) {
   .js .hero.is-pre [data-in] { opacity: 1; transform: none; }
-  .roll > span, .btn__bg, .squig path, .nav, .menu-toggle__icon i { transition: none !important; }
+  .roll > span, .btn__bg, .squig path, .nav, .menu-toggle__icon path { transition: none !important; }
   .ticker__track { animation: none; }
 }
