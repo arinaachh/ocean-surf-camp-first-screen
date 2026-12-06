@@ -52,6 +52,9 @@
   const FOCUS = [0.286, 0.52];                 // the surfer, kept in view on narrow screens
   const SURFER_PT = [662, 595];                 // where the wave starts, in photo px
   const SURFER_TOP = 365;                       // top of the surfer cut-out, in photo px
+  const SURFER_BOX = [314, 376, 774, 758];       // surfer cut-out bounds, in photo px
+  const SURFER_FIT = 0.96;                       // phones: surfer width / screen width
+  const SURFER_OVERLAP = 0.42;                   // phones: her head starts this far down WAVE
   const L = {                                    // filled by layout(), CSS px
     W: 1, H: 1, photo: [0, 0, PHOTO_W, PHOTO_H], k: 1,
     words: { catch: [0, 0, 1, 1], first: [0, 0, 1, 1], wave: [0, 0, 1, 1] },
@@ -84,17 +87,24 @@
         dw, dh, ds
       ];
     };
-    let zoom = 1, ty = 0.5;
+    let zoom = 1, ty = 0.5, oy = null;
     const stacked = Math.abs(L.words.first[1] - L.words.wave[1]) > L.words.first[3] * 0.5;
-    if (tall > 0 || stacked) {
-      // enlarge just enough that the surfer's head starts under the lowest headline line
+    if (stacked) {
+      // phones: the whole surfer, arms and board in frame, steps in front of WAVE
+      // (her head overlaps the lower half of the word, like she rides out of the headline)
+      const base = Math.max(L.W / PHOTO_W, L.H / PHOTO_H);
+      zoom = clamp(L.W * SURFER_FIT / (SURFER_BOX[2] - SURFER_BOX[0]) / base, 1, 1.6);
+      const w = L.words.wave;
+      oy = SURFER_BOX[1] * base * zoom - (w[1] + w[3] * SURFER_OVERLAP);
+    } else if (tall > 0) {
       const base = Math.max(L.W / PHOTO_W, L.H / PHOTO_H);
       const low = L.words.wave[1] > L.words.first[1] ? L.words.wave : L.words.first;
       const need = (low[1] + low[3] * 0.9) / (SURFER_TOP * base);
       zoom = clamp(Math.max(need, 1 + 0.1 * tall), 1, 1.45);
-      ty = 1;                                   // top of the photo stays at the top
+      ty = 1;
     }
     const g = fit(zoom, ty);
+    if (oy !== null) g[1] = clamp(oy, 0, g[3] - L.H);
     L.photo = g.slice(0, 4);
     const ds = g[4];
     const plain = fit(1, 0.5);   // the <img> fallback cannot zoom, only shift
