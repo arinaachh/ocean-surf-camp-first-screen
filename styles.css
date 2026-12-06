@@ -294,7 +294,7 @@ a:hover .roll > span, a:focus-visible .roll > span { transform: translateY(-100%
   /* headline on top, the surfer in the middle, copy and buttons at the bottom */
   .hero__main { flex: 1 0 auto; padding-top: 28px; }
   .headline__word--catch { width: min(100%, calc(969 * var(--hs))); }
-  .headline__line { flex-direction: column; align-items: center; gap: calc(22 * var(--hs)); margin-top: calc(22 * var(--hs)); }
+  .headline__line { flex-direction: column; align-items: center; gap: calc(6 * var(--hs)); margin-top: calc(14 * var(--hs)); }
   .sub { margin-top: auto; padding-top: 32px; font-size: 18px; line-height: 1.1; }
 
   .hero__foot { margin-top: 0; padding-top: 22px; row-gap: 20px; grid-template-columns: 1fr; padding-inline: 0; }

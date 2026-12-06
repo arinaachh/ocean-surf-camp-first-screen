@@ -55,6 +55,7 @@
   const SURFER_BOX = [314, 376, 774, 758];       // surfer cut-out bounds, in photo px
   const SURFER_FIT = 0.8;                        // phones: surfer width / screen width
   const SURFER_OVERLAP = 0.42;                   // phones: her head starts this far down WAVE
+  const SURFER_X = parseFloat(new URLSearchParams(location.search).get('girl')) || 0.38;   // phones: where the center of her arm span sits, share of screen width (0.38: her body is on the center line)
   const L = {                                    // filled by layout(), CSS px
     W: 1, H: 1, photo: [0, 0, PHOTO_W, PHOTO_H], k: 1,
     words: { catch: [0, 0, 1, 1], first: [0, 0, 1, 1], wave: [0, 0, 1, 1] },
@@ -104,7 +105,10 @@
       ty = 1;
     }
     const g = fit(zoom, ty);
-    if (oy !== null) g[1] = clamp(oy, 0, g[3] - L.H);
+    if (oy !== null) {
+      g[1] = clamp(oy, 0, g[3] - L.H);
+      g[0] = clamp((SURFER_BOX[0] + SURFER_BOX[2]) / 2 * g[4] - SURFER_X * L.W, 0, g[2] - L.W);
+    }
     L.photo = g.slice(0, 4);
     const ds = g[4];
     const plain = fit(1, 0.5);   // the <img> fallback cannot zoom, only shift
