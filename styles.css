@@ -307,7 +307,7 @@ a:hover .roll > span, a:focus-visible .roll > span { transform: translateY(-100%
   .hero__shade {
     display: block;
     background:
-      linear-gradient(to bottom, rgba(4, 48, 61, .55), rgba(4, 48, 61, 0) 18%),
+      linear-gradient(to bottom, rgba(4, 48, 61, .35), rgba(4, 48, 61, 0) 9%),
       linear-gradient(to top, rgba(4, 48, 61, .88), rgba(4, 48, 61, .55) 36%, rgba(4, 48, 61, 0) 58%);
   }
 }
